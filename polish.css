@@ -1,0 +1,141 @@
+@import url("https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Fraunces:opsz,wght,SOFT@9..144,300..600,100&display=swap");
+/* polish.css - drop-in premium pass for Friends Night Out.
+   Load AFTER the inline <style> in index.html:  <link rel="stylesheet" href="polish.css">
+   CSS only. Remove the tag to roll back. */
+
+/* ---------- 1. Type: soft rounded serif + friendly rounded sans, no mono labels ---------- */
+:root{
+  --serif:"Fraunces","Newsreader","Iowan Old Style",Georgia,serif;
+  --sans:"Figtree","Inter",-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+  --mono:"Figtree","Inter",system-ui,sans-serif;
+  --line:rgba(255,240,220,.09);
+  --line2:rgba(255,240,220,.16);
+  --mut:rgba(246,236,224,.66);
+  --ease:cubic-bezier(.2,.8,.2,1);
+  --lift:0 1px 0 rgba(255,244,228,.07) inset,0 18px 40px -22px rgba(0,0,0,.7);
+}
+html,body{font-feature-settings:"ss01","cv11";text-rendering:optimizeLegibility}
+.logo,h2,.qtitle,.ec h3,.stop .t,.happy,.hero{font-variation-settings:"SOFT" 100,"opsz" 72;font-weight:400}
+.hero{font-weight:300;font-size:58px;letter-spacing:-2px;line-height:1}
+.happy{font-weight:300;font-size:64px;letter-spacing:-2.5px}
+.qtitle{font-size:33px;letter-spacing:-.8px;line-height:1.12;margin:16px 0 28px;text-wrap:balance}
+h2{letter-spacing:-.6px;line-height:1.14;text-wrap:balance}
+.ec h3{font-size:33px;letter-spacing:-.8px;line-height:1.06;margin:10px 0 12px;text-wrap:balance}
+.stop .t{font-size:20px;letter-spacing:-.3px}
+/* eyebrow labels: tracked small caps in the sans, quieter than the old mono */
+.qnum,.ec .info .k,.win .k,.how b{font:600 11px var(--sans);letter-spacing:1.4px;text-transform:uppercase}
+.fit,.stop .n,.pin,.li .p{font-family:var(--sans);font-weight:600;font-variant-numeric:tabular-nums}
+.code{font:600 32px var(--sans);letter-spacing:10px;font-variant-numeric:tabular-nums;margin-top:10px}
+p.sub,.ec .desc,.small,.claude,.how div{text-wrap:pretty}
+p.sub{font-size:15px;line-height:1.6;margin-bottom:24px}
+.small{font-size:13px;line-height:1.55}
+.ec .desc{font-size:14.5px;line-height:1.5;margin-top:12px;color:rgba(246,236,224,.78)}
+.claude{font-size:14.5px;line-height:1.65}
+
+/* ---------- 2. Space: one 24px gutter, bigger gaps between groups than inside them ---------- */
+header{padding:18px 24px 14px}
+.logo{font-size:23px;letter-spacing:-.4px}
+.logo small{font-size:12px;margin-top:3px;letter-spacing:.1px}
+.view{padding:12px 24px 128px;scroll-behavior:smooth}
+.onb{padding:40px 28px 40px;gap:20px}
+.box{padding:22px;border-radius:26px;box-shadow:var(--lift)}
+.win{padding:26px 22px 22px;border-radius:30px;box-shadow:var(--lift)}
+.box+.box,.win+#mapSlot,#mapSlot+.box{margin-top:16px!important}
+#v-plan>h2,#v-crew>.box+.box{margin-top:32px!important}
+#v-plan>h2{margin-bottom:14px}
+.opts{gap:12px}
+.how div{padding:16px 0;gap:16px;font-size:14.5px}
+.stop{padding:16px 0;gap:16px}
+.stop .n{width:30px;height:30px;font-size:13px}
+.stop .s{font-size:13px;margin-top:4px;line-height:1.45}
+.tl{margin:18px 0 14px}
+.mem{padding:16px 0;gap:14px}
+.mem .av{width:42px;height:42px;font-size:14px}
+.nm{font-weight:600;font-size:15.5px}
+.st{font-size:12.5px;margin-top:3px}
+.mini{margin-top:9px;height:4px;width:150px}
+.hm{padding:18px 0;gap:14px}
+.hbar{height:4px;margin:9px 0 10px}
+.why{gap:6px;margin-top:8px}
+.why span{font-size:12px;padding:4px 11px}
+.li{padding:18px 2px;gap:14px}
+.meta{gap:6px 14px;font-size:13.5px}
+.meta.sm{margin-top:14px;font-size:12.5px}
+#mapSlot{height:260px;border-radius:26px;margin-top:16px}
+.empty{padding:56px 18px}
+.empty p{margin-bottom:28px;font-size:15px;line-height:1.6}
+
+/* ---------- 3. Touch: every target >= 44px, clear pressed + selected states ---------- */
+.btn{padding:17px 22px;font:600 16px var(--sans);letter-spacing:-.1px;
+  background:linear-gradient(180deg,#fff4cf 0%,#f6e3ad 100%);
+  box-shadow:0 1px 0 rgba(255,255,255,.55) inset,0 14px 30px -14px rgba(242,180,107,.55);
+  transition:transform .18s var(--ease),box-shadow .18s var(--ease),background .18s}
+.btn:active{transform:scale(.97)}
+.btn.ghost,.btn.wa{background:rgba(255,240,220,.07);box-shadow:0 1px 0 rgba(255,244,228,.06) inset;font-weight:500}
+.btn.sm{padding:12px 18px;font-size:14px;min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+.btn.wh{background:linear-gradient(180deg,#fff4cf 0%,#f6e3ad 100%)}
+.row{gap:10px}
+input{padding:17px 18px;border-radius:18px;font:16px var(--sans);transition:border-color .2s,box-shadow .2s,background .2s}
+input:focus{border-color:var(--acc);background:rgba(255,240,220,.1);box-shadow:0 0 0 4px rgba(242,180,107,.14)}
+.opt{min-height:62px;padding:18px 20px;border-radius:20px;font:500 16px var(--sans);letter-spacing:-.1px;
+  box-shadow:0 1px 0 rgba(255,244,228,.05) inset;
+  transition:background .2s var(--ease),border-color .2s var(--ease),transform .2s var(--ease)}
+.opt:active{transform:scale(.985)}
+.opt:after{width:20px;height:20px;border-width:1.5px;transition:background .2s,border-color .2s,box-shadow .2s}
+.opt.on{background:rgba(242,180,107,.14);border-color:rgba(242,180,107,.75)}
+.opt.on:after{box-shadow:0 0 0 4px rgba(242,180,107,.18),inset 0 0 0 4px #2a1f17}
+.seg{padding:4px}
+.seg button{padding:12px 6px;font:500 13.5px var(--sans);min-height:44px;transition:background .2s var(--ease),color .2s}
+.seg button.on{font-weight:600;box-shadow:0 6px 16px -8px rgba(0,0,0,.6)}
+.me{padding:4px 14px 4px 4px;min-height:44px;font:500 14px var(--sans);gap:9px}
+.me .av,.me>.av{width:34px;height:34px;font-size:13px}
+.progress{height:4px;margin:14px 0 8px}
+.progress i{transition:width .5s var(--ease)}
+.mem .btn:empty{min-width:0;padding:10px 14px;font-size:12.5px}
+.mem .btn:empty:after{content:"Switch"}
+
+/* ---------- 4. Navigation + swipe controls ---------- */
+nav{left:16px;right:16px;bottom:16px;padding:6px;background:rgba(30,23,18,.72);
+  box-shadow:0 1px 0 rgba(255,244,228,.08) inset,0 20px 40px -18px rgba(0,0,0,.8)}
+nav button{font:500 13px var(--sans);padding:13px 0;min-height:44px;transition:color .2s,background .25s var(--ease)}
+nav button.on{font-weight:600;box-shadow:0 6px 16px -8px rgba(0,0,0,.6)}
+.badge{top:9px}
+.top{left:20px;right:20px}
+.chipg{font:500 12.5px var(--sans);padding:9px 14px;background:rgba(26,20,16,.42)}
+.ec .info{left:14px;right:14px;padding:24px 22px 22px;border-radius:30px;
+  background:rgba(34,26,20,.46);box-shadow:0 1px 0 rgba(255,244,228,.1) inset,0 30px 60px -30px rgba(0,0,0,.85)}
+.ec .veil{background:linear-gradient(180deg,rgba(26,20,16,.42) 0%,transparent 20%,transparent 38%,rgba(26,20,16,.72) 100%)}
+.fit{right:18px;top:20px;font-size:12px;padding:6px 12px}
+.ec .info .k{padding-right:96px;display:block}
+.actions{gap:10px;padding:8px;bottom:88px;box-shadow:0 20px 40px -18px rgba(0,0,0,.8)}
+.act{width:54px;height:54px;font-size:19px;transition:transform .18s var(--ease),background .18s}
+.act:active{transform:scale(.9);background:rgba(255,240,220,.18)}
+.act.yes{height:54px;padding:0 34px;font:600 16px var(--sans);background:linear-gradient(180deg,#fff4cf 0%,#f6e3ad 100%);box-shadow:0 1px 0 rgba(255,255,255,.55) inset}
+.framed.full .actions{bottom:106px}
+.framed.full .ec .info{bottom:190px}
+.ec .info{bottom:172px}
+.toast{font:600 14px var(--sans);padding:12px 20px;box-shadow:0 16px 30px -12px rgba(0,0,0,.7)}
+.sheet .in{padding:26px 24px 40px;border-radius:32px 32px 0 0}
+
+/* ---------- 5. Motion: a screen settles in once when you switch to it ----------
+   Animates the persistent .view container only, so live re-renders never flicker. */
+@keyframes fnoRise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+#v-vibe.on,#v-crew.on,#v-plan.on{animation:fnoRise .4s var(--ease)}
+@media (prefers-reduced-motion:reduce){.view.on{animation:none!important}}
+
+/* ---------- 6. Onboarding: keep the primary action above the fold ---------- */
+.onb{padding:26px 28px 28px;gap:15px}
+.onb .hglow{height:100px;margin-bottom:0;transform:scale(.66);transform-origin:left top}
+.onb .hero{font-size:50px;letter-spacing:-1.8px}
+.onb p.sub{margin:0;font-size:14.5px!important;line-height:1.5}
+.onb .how div{padding:9px 0;font-size:13.5px;line-height:1.4}
+.onb input{padding:15px 18px}
+.onb>.small{display:none}
+
+/* ---------- 7. Dense lists: 7-option questions and member rows ---------- */
+.opt{min-height:56px;padding:15px 20px}
+.opts{gap:10px}
+.qtitle{margin:14px 0 22px}
+.btn.sm{padding:11px 15px;font-size:13.5px}
+.box>.mem:first-child,.box>.hm:first-child{padding-top:4px}
+.box>.mem:last-child,.box>.hm:last-child{padding-bottom:4px}

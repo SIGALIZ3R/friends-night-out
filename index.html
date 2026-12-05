@@ -1,0 +1,606 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Friends Night Out</title>
+<meta name="theme-color" content="#1a1410">
+<link rel="stylesheet" href="media.css">
+<script src="media/manifest.js"></script>
+<script src="media.js"></script>
+<script src="glow.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+:root{--bg:#1a1410;--bg2:#221a14;--panel:rgba(255,240,220,.06);--panel2:rgba(255,240,220,.10);--line:rgba(255,240,220,.10);--line2:rgba(255,240,220,.18);--txt:#f6ece0;--mut:rgba(246,236,224,.62);--acc:#f2b46b;--ember:#c8641e;--cream:#f6e7cf;--pill:#fbeec0;--green:#b9c99a;--gold:#f2b46b;--red:#e98a6b;--glass:rgba(255,240,220,.08);--blur:blur(22px) saturate(1.2);--serif:"Newsreader","Iowan Old Style","Palatino Linotype",Georgia,serif;--sans:"Inter",-apple-system,BlinkMacSystemFont,system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+body{display:flex;justify-content:center;align-items:center}
+.phone{width:100%;max-width:430px;height:100dvh;max-height:920px;display:flex;flex-direction:column;position:relative;overflow:hidden;background:radial-gradient(120% 60% at 20% 0%,#2c1d13 0%,transparent 60%),var(--bg)}
+@media(min-width:600px){.phone{border:1px solid var(--line);border-radius:28px;height:92vh}}
+header{padding:14px 20px 10px;display:flex;align-items:center;gap:10px}
+.logo{font-family:var(--serif);font-weight:400;font-size:22px;letter-spacing:-.3px}
+.logo small{display:block;font-family:var(--sans);font-size:11px;color:var(--mut);margin-top:1px}
+.spacer{flex:1}
+.me{display:flex;align-items:center;gap:8px;background:var(--glass);border:1px solid var(--line);border-radius:999px;padding:3px 11px 3px 3px;font:500 13px var(--sans);cursor:pointer;color:var(--txt);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}
+.av{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:600;font-size:11px;color:#1a1410;flex:none;border:1.5px solid var(--bg)}
+main{flex:1;position:relative;overflow:hidden}
+.view{position:absolute;inset:0;overflow:auto;padding:8px 20px 110px;display:none}
+.view.on{display:block}
+nav{position:absolute;left:14px;right:14px;bottom:14px;display:flex;background:rgba(34,26,20,.62);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border:1px solid var(--line);border-radius:999px;padding:5px;z-index:30}
+nav button{flex:1;background:none;border:0;color:var(--mut);font:500 12px var(--sans);padding:10px 0;border-radius:999px;cursor:pointer;position:relative}
+nav button b{display:none}
+nav button.on{color:#1a1410;background:var(--cream)}
+.badge{position:absolute;top:6px;right:14%;width:6px;height:6px;padding:0;font-size:0;border-radius:50%;background:var(--ember)}
+h2{font-family:var(--serif);font-weight:400;font-size:30px;margin:12px 0 6px;letter-spacing:-.5px;line-height:1.1}
+p.sub{color:var(--mut);margin:0 0 18px;font-size:14.5px;line-height:1.5}
+.btn{border:0;border-radius:999px;padding:15px 20px;font:600 15px var(--sans);cursor:pointer;color:#1a1410;background:var(--pill);width:100%;text-decoration:none;display:inline-block;text-align:center}
+.btn:active{transform:scale(.98)}
+.btn.ghost,.btn.wa{background:var(--glass);border:1px solid var(--line2);color:var(--txt)}
+.btn.sm{width:auto;padding:9px 14px;font-size:13px}
+.btn.wh{background:var(--pill);color:#1a1410}
+input{width:100%;background:var(--glass);border:1px solid var(--line2);color:var(--txt);border-radius:16px;padding:14px 16px;font:16px var(--sans);outline:none;-webkit-user-select:text;user-select:text}
+input::placeholder{color:rgba(246,236,224,.4)}
+input:focus{border-color:var(--acc)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.box{background:var(--glass);border:1px solid var(--line);border-radius:22px;padding:16px;-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}
+.small{font-size:12.5px;color:var(--mut);line-height:1.5}
+/* quiz */
+.qwrap{padding:6px 0}
+.qnum{font:500 11px var(--mono);color:var(--acc);letter-spacing:.6px}
+.qtitle{font-family:var(--serif);font-size:34px;font-weight:400;letter-spacing:-.6px;line-height:1.1;margin:12px 0 22px}
+.opts{display:grid;gap:8px}
+.opt{background:var(--glass);border:1px solid var(--line);color:var(--txt);border-radius:18px;padding:16px 18px;font:400 15.5px var(--sans);text-align:left;cursor:pointer;display:flex;justify-content:space-between;align-items:center;transition:background .15s,border-color .15s}
+.opt:after{content:"";width:14px;height:14px;border:1px solid var(--line2);border-radius:50%;flex:none}
+.opt:hover{background:var(--panel2)}
+.opt.on{border-color:var(--acc);background:rgba(242,180,107,.12)}
+.opt.on:after{background:var(--acc);border-color:var(--acc)}
+.progress{height:3px;background:var(--line);border-radius:3px;overflow:hidden;margin:10px 0 4px}
+.progress i{display:block;height:100%;background:var(--cream);border-radius:3px;transition:width .3s}
+/* full-screen deck */
+#app.full header{display:none!important}
+.ec .art .fnom-top{display:none}.ec .art .fnom~.w{display:none}.ec .art .fnom-bars{top:calc(env(safe-area-inset-top,0px) + 58px)}.framed.full .ec .art .fnom-bars{top:102px}
+#app.full #v-swipe{padding:0;overflow:hidden}
+.deck{position:absolute;inset:0}
+.ec{position:absolute;inset:0;overflow:hidden;background:var(--bg);touch-action:none;user-select:none;transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .35s;cursor:grab}
+.ec.drag{transition:none;cursor:grabbing}
+.ec .art{position:absolute;inset:0;pointer-events:none;background:radial-gradient(90% 60% at 25% 20%,#5a2e14 0%,transparent 70%),radial-gradient(80% 60% at 90% 90%,#c8641e55 0%,transparent 70%),var(--bg)}
+.ec .art .w{position:absolute;left:22px;top:38%;font-family:var(--serif);font-size:64px;color:rgba(246,231,207,.16);letter-spacing:-1px}
+.ec .art .fnom,.ec .art video{pointer-events:none}
+.ec .art .fnom-info{display:none}
+.ec .veil{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(26,20,16,.35) 0%,transparent 22%,transparent 45%,rgba(26,20,16,.55) 100%)}
+.top{position:absolute;left:16px;right:16px;top:calc(env(safe-area-inset-top,0px) + 14px);z-index:20;display:flex;justify-content:space-between;align-items:center;pointer-events:none}
+.top .chipg{pointer-events:auto}
+.chipg{display:inline-flex;gap:7px;align-items:center;font:500 12px var(--sans);color:var(--txt);background:rgba(26,20,16,.35);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border:1px solid var(--line);border-radius:999px;padding:7px 12px}
+.bars{position:absolute;left:16px;right:16px;top:calc(env(safe-area-inset-top,0px) + 54px);z-index:20;display:flex;gap:3px;pointer-events:none}
+.bars i{flex:1;height:2px;border-radius:2px;background:rgba(246,236,224,.22)}.bars i.d{background:var(--cream)}
+.ec .info{position:absolute;left:12px;right:12px;bottom:164px;padding:18px 18px 16px;background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border:1px solid var(--line2);border-radius:28px;z-index:3}
+.ec .info .k{font:500 11px var(--mono);color:var(--acc);letter-spacing:.4px;text-transform:uppercase}
+.ec h3{font-family:var(--serif);font-weight:400;margin:6px 0 8px;font-size:32px;line-height:1.04;letter-spacing:-.6px}
+.meta{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--txt)}
+.meta.sm{font-size:12px;color:var(--mut);margin-top:10px}
+.meta.sm span+span:before,.meta span+span:before{content:"·";margin-right:12px;color:var(--mut)}
+.chip{font-size:12px;color:var(--txt);background:var(--glass);border:1px solid var(--line);padding:4px 10px;border-radius:999px;white-space:nowrap}
+.chip:empty{display:none}
+.ec .desc{color:var(--mut);font-size:13.5px;margin:10px 0 0;line-height:1.45}
+.fit{position:absolute;right:14px;top:14px;font:500 12px var(--mono);color:#1a1410;background:var(--pill);border-radius:999px;padding:4px 10px}
+.stamp{position:absolute;top:120px;font:600 13px var(--sans);letter-spacing:2px;padding:8px 14px;border-radius:999px;opacity:0;z-index:5;color:#1a1410}
+.stamp.yes{left:20px;background:var(--pill)}
+.stamp.no{right:20px;background:#f6ece0}
+.stamp.sup{left:50%;top:auto;bottom:55%;transform:translateX(-50%);background:var(--acc)}
+.actions{position:absolute;left:50%;transform:translateX(-50%);bottom:86px;z-index:25;display:flex;align-items:center;gap:6px;padding:6px;background:rgba(34,26,20,.5);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border:1px solid var(--line2);border-radius:999px}
+.act{width:48px;height:48px;border-radius:50%;border:0;background:rgba(255,240,220,.08);font-size:18px;cursor:pointer;display:grid;place-items:center;color:var(--txt)}
+.act:active{transform:scale(.94)}
+.act.yes{width:auto;white-space:nowrap;padding:0 26px;border-radius:999px;background:var(--pill);color:#1a1410;font:600 15px var(--sans);gap:8px;display:flex}
+.empty{text-align:center;padding:40px 14px;color:var(--mut)}
+.empty .big:empty{display:none}
+.empty h2{margin-bottom:8px;color:var(--txt)}
+.empty p{line-height:1.55;margin:0 0 20px}
+/* crew */
+.mem{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.mem:last-child{border:0}
+.mem .av{width:38px;height:38px;font-size:13px}
+.nm{font-weight:500}
+.st{font-size:12px;color:var(--mut);margin-top:1px}
+.mini{height:3px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:6px;width:130px}
+.mini i{display:block;height:100%;background:var(--cream)}
+.tag{font-size:10.5px;border:1px solid var(--line2);color:var(--mut);padding:1px 7px;border-radius:999px;margin-left:6px}
+.code{font:500 30px var(--mono);letter-spacing:8px;color:var(--cream);margin-top:6px}
+/* plan */
+.win{border-radius:28px;padding:20px 18px 18px;background:var(--glass);border:1px solid var(--line2);position:relative;overflow:hidden;-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}
+.win .wglow{position:absolute;right:-60px;top:-70px;width:220px;height:220px;border-radius:50%;background:radial-gradient(closest-side,rgba(242,180,107,.45),rgba(200,100,30,.18) 60%,transparent);filter:blur(10px);pointer-events:none}
+.win .k{position:relative;font:500 11px var(--mono);letter-spacing:.4px;color:var(--acc);text-transform:uppercase}
+.tl{position:relative;margin:14px 0 8px;display:grid;gap:0;border-top:1px solid var(--line)}
+.stop{display:flex;gap:14px;align-items:center;border-bottom:1px solid var(--line);padding:12px 0}
+.stop .n{width:26px;height:26px;border-radius:50%;background:var(--pill);color:#1a1410;display:grid;place-items:center;font:600 12px var(--mono);flex:none}
+.stop .t{font-family:var(--serif);font-size:19px}
+.stop .s{font-size:12px;color:var(--mut);margin-top:2px}
+.happy{font-family:var(--serif);font-size:60px;font-weight:300;letter-spacing:-2px;line-height:1}
+#mapSlot{height:240px;border-radius:22px;overflow:hidden;margin-top:12px;border:1px solid var(--line);background:var(--bg2)}
+#mapEl{height:100%;width:100%}
+.pin{width:28px;height:28px;border-radius:50%;background:var(--pill);color:#1a1410;font:600 12px var(--mono);display:grid;place-items:center;border:2px solid #1a1410}
+.fpin{width:24px;height:24px;border-radius:50%;color:#1a1410;font-weight:600;font-size:9.5px;display:grid;place-items:center;border:1.5px solid #1a1410}
+.hm{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line)}
+.hm:last-child{border:0}
+.hm b{font-weight:500}
+.hbar{height:3px;background:var(--line);border-radius:3px;overflow:hidden;margin:6px 0}
+.hbar i{display:block;height:100%;border-radius:3px}
+.why{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.why span{font-size:11.5px;color:var(--txt);background:var(--glass);border:1px solid var(--line);border-radius:999px;padding:2px 9px}
+.why span.bad{color:var(--red)}
+.li{display:flex;gap:12px;align-items:center;padding:13px 2px;border-bottom:1px solid var(--line);cursor:pointer}
+.li .em:empty{display:none}
+.li .p{font:500 15px var(--mono);min-width:48px;text-align:right;color:var(--cream)}
+.stack{display:flex}
+.stack .av{width:22px;height:22px;font-size:9px;margin-left:-6px}
+.stack .av:first-child{margin-left:0}
+.pill{display:inline-flex;gap:7px;align-items:center;font-size:12px;color:var(--mut)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--acc);box-shadow:0 0 8px var(--acc);animation:pulse 2s infinite}
+@keyframes pulse{50%{opacity:.35}}
+.claude{white-space:pre-wrap;font-size:14px;line-height:1.6;color:rgba(246,236,224,.85)}
+.toast{position:absolute;left:50%;bottom:150px;transform:translateX(-50%) translateY(12px);background:var(--pill);color:#1a1410;font-weight:600;font-size:14px;padding:10px 18px;border-radius:999px;opacity:0;transition:.25s;pointer-events:none;z-index:1000;white-space:nowrap;max-width:90%;overflow:hidden;text-overflow:ellipsis}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.sheet{position:absolute;inset:0;background:rgba(10,8,6,.55);display:none;align-items:flex-end;z-index:900}
+.sheet.on{display:flex}
+.sheet .in{background:#241b15;width:100%;border-radius:28px 28px 0 0;padding:20px 20px 34px;border-top:1px solid var(--line2);max-height:80%;overflow:auto}
+.onb{padding:34px 24px 34px;display:flex;flex-direction:column;gap:16px;height:100%;overflow:auto;position:relative}
+.hglow{position:relative;width:100%;height:150px;margin-bottom:-6px}
+.hglow .fg-wrap{margin:0}
+.hglow:empty{border-radius:40%/36%;width:118px;height:136px;background:radial-gradient(70% 60% at 30% 25%,#1a1410 0%,transparent 70%),radial-gradient(60% 80% at 10% 50%,#c8641e 0%,transparent 70%),linear-gradient(180deg,#f2b46b,#f6e7cf);box-shadow:0 18px 60px -10px rgba(200,100,30,.5)}
+.hero{font-family:var(--serif);font-size:56px;font-weight:300;line-height:.98;letter-spacing:-1.8px}
+.hero span{color:var(--acc)}
+.how{display:grid;gap:0;border-top:1px solid var(--line)}
+.how div{display:flex;gap:14px;align-items:baseline;border-bottom:1px solid var(--line);padding:12px 0;font-size:14px;color:rgba(246,236,224,.82);line-height:1.45}
+.how b{font:500 12px var(--mono);color:var(--acc);min-width:20px}
+.seg{display:flex;background:var(--glass);border:1px solid var(--line);border-radius:999px;padding:3px}
+.seg button{flex:1;background:none;border:0;color:var(--mut);padding:9px;border-radius:999px;font:500 13px var(--sans);cursor:pointer}
+.seg button.on{background:var(--cream);color:#1a1410}
+.leaflet-container{background:#1e1813}
+/* immersive frame: keep clear of island + home bar */
+.framed.full .top{top:58px}.framed.full .bars{top:98px}.framed.full nav{bottom:34px}.framed.full .actions{bottom:104px}.framed.full .ec .info{bottom:180px}
+</style>
+<link rel="stylesheet" href="polish.css">
+</head>
+<body>
+<div class="phone" id="app">
+  <div id="onb" class="onb" style="display:none"></div>
+  <header id="hdr" style="display:none">
+    <div class="logo">Friends Night Out<small id="crewName"></small></div>
+    <div class="spacer"></div>
+    <button class="me" id="meBtn"></button>
+  </header>
+  <main id="main" style="display:none">
+    <section class="view" id="v-vibe"></section>
+    <section class="view on" id="v-swipe"></section>
+    <section class="view" id="v-crew"></section>
+    <section class="view" id="v-plan"></section>
+  </main>
+  <nav id="nav" style="display:none">
+    <button data-v="vibe"><b></b>Vibe check</button>
+    <button data-v="swipe" class="on"><b></b>Swipe</button>
+    <button data-v="crew"><b></b>Crew</button>
+    <button data-v="plan"><b></b>The Plan<span class="badge" id="planBadge" style="display:none">!</span></button>
+  </nav>
+  <div class="sheet" id="sheet"><div class="in" id="sheetIn"></div></div>
+  <div class="toast" id="toast"></div>
+</div>
+<div id="mapHold" style="position:absolute;left:-9999px;width:400px;height:240px"><div id="mapEl"></div></div>
+
+<script>
+/* =================== DATA: what's on in Bangkok (demo data) =================== */
+const E=(id,t,v,lat,lng,start,dur,price,cat,em,g,d,o)=>({id,t,v,lat,lng,start,dur,price,cat,em,g,d,...o});
+const EVENTS=[
+ E('e1','Muay Thai Fight Night','Rajadamnern Stadium',13.7598,100.5085,19.5,2.5,1500,'Sports','',['#ff512f','#dd2476'],'Ringside at the oldest Muay Thai stadium in Bangkok. Loud, sweaty, unforgettable.',{setting:'indoor',vibe:['rock','active'],dress:'casual',drinks:['beer','soft'],smoke:'free',food:1,foodQ:0,energy:.9}),
+ E('e2','Sunset Rooftop Drinks','Thonglor rooftop, 45th floor',13.7237,100.5800,18,2,600,'Rooftop','',['#f7971e','#c33764'],'Golden hour over the skyline, then the city lights flick on.',{setting:'rooftop',vibe:['chill','party'],dress:'elegant',drinks:['cocktails','wine','beer'],smoke:'free',food:1,foodQ:1,energy:.5}),
+ E('e3','Jodd Fairs Night Market','Rama 9',13.7570,100.5660,18.5,3,300,'Food','',['#11998e','#38ef7d'],'Volcano ribs, grilled squid, cheap beer and endless stalls.',{setting:'outdoor',vibe:['chill'],dress:'casual',drinks:['beer','soft'],smoke:'free',food:2,foodQ:1,energy:.5}),
+ E('e4','Live Jazz & Blues','Victory Monument jazz pub',13.7650,100.5385,21,2.5,300,'Music','',['#4568dc','#b06ab3'],'A Bangkok institution. Free entry, packed house, great bands.',{setting:'indoor',vibe:['chill','rock'],dress:'casual',drinks:['beer','cocktails','spirits'],smoke:'free',food:1,foodQ:0,energy:.45}),
+ E('e5','Chinatown Street Food Crawl','Yaowarat Road',13.7400,100.5100,19,2.5,400,'Food','',['#e52d27','#b31217'],'Six stops, neon signs, Michelin-listed street stalls.',{setting:'outdoor',vibe:['chill'],dress:'casual',drinks:['beer','soft'],smoke:'free',food:2,foodQ:2,energy:.6}),
+ E('e6','Retro Arcade + Karaoke','Siam Square',13.7455,100.5340,20,3,350,'Gaming','',['#8e2de2','#4a00e0'],'Tekken tournament, then a private karaoke box until late.',{setting:'indoor',vibe:['party'],dress:'casual',drinks:['beer','spirits','soft'],smoke:'free',food:1,foodQ:0,energy:.7}),
+ E('e7','Chao Phraya Dinner Cruise','River City pier',13.7290,100.5135,19.5,2.5,1200,'Chill','',['#2193b0','#6dd5ed'],'Dinner on the water past Wat Arun, lit up gold.',{setting:'outdoor',vibe:['chill'],dress:'elegant',drinks:['wine','beer','cocktails'],smoke:'free',food:2,foodQ:1,energy:.25}),
+ E('e8','Techno Warehouse Party','Sukhumvit 26',13.7225,100.5700,23,4,500,'Party','',['#0f0c29','#ff00cc'],'International DJ lineup, all night long.',{setting:'indoor',vibe:['party'],dress:'casual',drinks:['cocktails','spirits','beer'],smoke:'smoking',food:0,foodQ:0,energy:1}),
+ E('e9','Thai Cooking Class','Silom kitchen studio',13.7270,100.5290,18.5,2.5,900,'Food','',['#f2994a','#f2c94c'],'Cook pad thai, green curry and mango sticky rice, then eat it all.',{setting:'indoor',vibe:['chill'],dress:'casual',drinks:['wine','soft'],smoke:'free',food:2,foodQ:2,energy:.35}),
+ E('e10','Night Run Club','Lumpini Park',13.7310,100.5415,19,1.5,0,'Sports','',['#00b09b','#96c93d'],'5K social run, then som tam and beers together.',{setting:'outdoor',vibe:['active'],dress:'casual',drinks:['soft','beer'],smoke:'free',food:0,foodQ:0,energy:.85}),
+ E('e11','Stand-up Comedy (EN)','Thonglor comedy club',13.7320,100.5830,20.5,2,450,'Comedy','',['#ee0979','#ff6a00'],'Expat and Thai comics, two-drink minimum.',{setting:'indoor',vibe:['party'],dress:'casual',drinks:['beer','cocktails'],smoke:'free',food:1,foodQ:0,energy:.6}),
+ E('e12','Speakeasy Cocktail Trail','Hidden bars, Ari',13.7795,100.5445,21.5,2.5,800,'Nightlife','',['#3a1c71','#d76d77'],'Three hidden doors, three signature cocktails, a cigar room.',{setting:'indoor',vibe:['chill'],dress:'elegant',drinks:['cocktails','spirits'],smoke:'smoking',food:1,foodQ:1,energy:.5}),
+ E('e13','Rooftop Open-Air Cinema','Phrom Phong',13.7305,100.5695,20,2.5,350,'Chill','',['#141e30','#243b55'],'Cult classic under the stars, beanbags and popcorn included.',{setting:'rooftop',vibe:['chill'],dress:'casual',drinks:['beer','wine','soft'],smoke:'free',food:1,foodQ:0,energy:.2}),
+ E('e14','Padel Social Mix-in','Ekkamai courts',13.7200,100.5850,20,2,600,'Sports','',['#56ab2f','#a8e063'],'Rotating doubles, all levels, cold drinks courtside.',{setting:'outdoor',vibe:['active'],dress:'casual',drinks:['beer','soft'],smoke:'free',food:0,foodQ:0,energy:.8}),
+ E('e15','Mookata BBQ Night','Ari street grill',13.7790,100.5420,18.5,2,350,'Food','',['#cb2d3e','#ef473a'],'Thai grill-and-hotpot on the table, buckets of beer, loud and happy.',{setting:'outdoor',vibe:['chill','party'],dress:'casual',drinks:['beer','soft'],smoke:'smoking',food:2,foodQ:1,energy:.5}),
+ E('e16','Chef\'s Tasting Menu','Silom fine dining',13.7255,100.5300,19,3,3500,'Fine dining','',['#232526','#b8860b'],'Twelve courses of modern Thai with a wine pairing.',{setting:'indoor',vibe:['chill'],dress:'elegant',drinks:['wine'],smoke:'free',food:2,foodQ:2,energy:.3}),
+ E('e17','Natural Wine Bar','Thonglor',13.7350,100.5810,20,2.5,900,'Wine','',['#4b134f','#c94b4b'],'Low lights, vinyl and natural wines by the glass.',{setting:'indoor',vibe:['chill'],dress:'elegant',drinks:['wine'],smoke:'free',food:1,foodQ:1,energy:.3}),
+ E('e18','Rock Bar: Live Bands','Ratchathewi',13.7560,100.5320,21.5,3,400,'Rock','',['#000000','#e74c3c'],'Three local bands, cheap beer, nobody leaves before the encore.',{setting:'indoor',vibe:['rock','party'],dress:'casual',drinks:['beer','spirits'],smoke:'smoking',food:0,foodQ:0,energy:.85}),
+ E('e19','Rooftop Shisha Lounge','Sukhumvit 11',13.7450,100.5555,21,3,900,'Rooftop','',['#654ea3','#eaafc8'],'Shisha, DJ, cocktails and a 360° view of the city.',{setting:'rooftop',vibe:['party','chill'],dress:'elegant',drinks:['cocktails','spirits','beer'],smoke:'shisha',food:1,foodQ:0,energy:.65}),
+ E('e20','Craft Beer Garden','Ekkamai',13.7215,100.5860,18,3,500,'Beer','',['#f09819','#edde5d'],'Thirty taps, food trucks and fairy lights in an open garden.',{setting:'outdoor',vibe:['chill'],dress:'casual',drinks:['beer','soft'],smoke:'smoking',food:1,foodQ:1,energy:.45}),
+];
+/* transport: [minutes walk to nearest BTS/MRT, parking available] */
+const TX={e1:[15,1],e2:[5,1],e3:[3,1],e4:[3,0],e5:[3,0],e6:[2,1],e7:[12,1],e8:[8,0],e9:[5,0],e10:[2,0],e11:[6,0],e12:[4,0],e13:[3,1],e14:[10,1],e15:[6,0],e16:[5,1],e17:[8,0],e18:[4,0],e19:[3,0],e20:[10,1]};
+EVENTS.forEach(e=>{e.bts=TX[e.id][0];e.parking=!!TX[e.id][1]});
+const MODES={bts:['BTS','BTS/MRT'],grab:['Grab','Grab/Uber'],walk:['Walk','walking'],drive:['Car','driving']};
+function mins(mode,d,e){if(mode==='walk')return Math.round(d*12);if(mode==='bts')return Math.round(8+d*2.6+e.bts);if(mode==='drive')return Math.round(5+d*3.5+(e.parking?0:15));return Math.round(8+d*3.5)}
+const LOCS={sukhumvit:['Asok / Sukhumvit',13.7370,100.5603],thonglor:['Thonglor / Ekkamai',13.7320,100.5830],silom:['Silom / Sathorn',13.7290,100.5340],siam:['Siam',13.7460,100.5340],ari:['Ari',13.7795,100.5445],riverside:['Riverside',13.7230,100.5140],oldtown:['Old Town / Khao San',13.7590,100.4970]};
+const QS=[
+ {k:'loc',q:'Where are you right now?',one:1,o:Object.entries(LOCS).map(([k,v])=>[k,v[0]])},
+ {k:'setting',q:'Where do you want to be?',o:[['rooftop','Rooftop'],['indoor','Indoor'],['outdoor','Outdoor']]},
+ {k:'vibe',q:"What's the vibe?",o:[['chill','Chill'],['rock','Rock & live music'],['party','Party'],['active','Active']]},
+ {k:'dress',q:'Dress code?',one:1,o:[['elegant','Elegant'],['casual','Casual'],['any','Whatever']]},
+ {k:'budget',q:'How much do you want to spend?',one:1,o:[[400,'฿ Up to 400'],[800,'฿฿ Up to 800'],[1500,'฿฿฿ Up to 1,500'],[4000,'Treat myself']]},
+ {k:'dist',q:'How far will you go?',one:1,o:[[3,'Walking distance (3 km)'],[6,'Short tuk-tuk (6 km)'],[12,'Anywhere in town (12 km)'],[30,'Anywhere at all']]},
+ {k:'day',q:'What did you do today?',one:1,o:[['work','Worked all day'],['gym','Sport / gym'],['chill','Chilled'],['travel','Travelled'],['hangover','Still recovering from last night']]},
+ {k:'mood',q:"What's your attitude tonight?",one:1,o:[['lowkey','Low-key'],['social','Social'],['wild','Full send']]},
+ {k:'hunger',q:'How hungry are you?',one:1,o:[[0,'Not hungry'],[1,'Snack'],[2,'Hungry'],[3,'Starving']]},
+ {k:'eat',q:'Food mood?',one:1,o:[['great','Eat something amazing'],['light','Eat light'],['any','Don\'t care']]},
+ {k:'drinkLvl',q:'How much do you want to drink?',one:1,o:[[0,'Not tonight'],[1,'One or two'],[2,'A few'],[3,'A lot']]},
+ {k:'drinks',q:'What are you drinking?',o:[['beer','Beer'],['wine','Wine'],['cocktails','Cocktails'],['spirits','Spirits'],['soft','Soft drinks']]},
+ {k:'smoke',q:'Smoking?',one:1,o:[['cigars','Cigars / smoking area'],['shisha','Shisha'],['free','Smoke-free please'],['any','Don\'t mind']]},
+ {k:'hours',q:'How many hours do you have?',one:1,o:[[2,'2 hours'],[3,'3 hours'],[4,'4 hours'],[6,'6+ hours']]},
+ {k:'bed',q:'What time do you want to be in bed?',one:1,o:[[22.5,'22:30'],[24,'Midnight'],[25,'1:00'],[26,'2:00'],[28,'Sunrise']]},
+ {k:'tomorrow',q:'Anything on tomorrow?',one:1,o:[['free','Nothing, free day'],['morning','Morning plans'],['early','Early start']]},
+ {k:'move',q:'How are you getting around?',one:1,o:[['bts','BTS / MRT'],['grab','Grab / Uber / Bolt'],['walk','Walking'],['drive','Driving my car']]},
+ {k:'parking',q:'Do you need parking?',one:1,cond:p=>p.move==='drive',o:[['yes','Yes, I need parking'],['no','No (driver / valet)']]},
+];
+const CORE=['loc','budget','drinkLvl'];
+const QK=k=>QS.find(q=>q.k===k);
+const DEF={loc:'sukhumvit',setting:[],vibe:[],dress:'any',budget:1500,dist:12,day:'work',mood:'social',hunger:1,eat:'any',drinkLvl:1,drinks:[],smoke:'any',hours:4,bed:25,tomorrow:'free',move:'grab',parking:'no'};
+const BOTS=[
+ ['Nina',{loc:'thonglor',setting:['rooftop','indoor'],vibe:['party'],dress:'elegant',budget:1500,dist:12,day:'chill',mood:'wild',hunger:1,eat:'light',drinkLvl:3,drinks:['cocktails','spirits'],smoke:'shisha',hours:6,bed:28,tomorrow:'free',move:'grab'},'party'],
+ ['Tom',{loc:'silom',setting:['outdoor','indoor'],vibe:['active','rock'],dress:'casual',budget:800,dist:6,day:'gym',mood:'social',hunger:3,eat:'any',drinkLvl:1,drinks:['beer'],smoke:'free',hours:4,bed:24,tomorrow:'morning',move:'bts'},'sporty'],
+ ['Ploy',{loc:'ari',setting:['outdoor','indoor'],vibe:['chill'],dress:'any',budget:1500,dist:12,day:'work',mood:'social',hunger:3,eat:'great',drinkLvl:1,drinks:['wine','beer'],smoke:'free',hours:4,bed:25,tomorrow:'free',move:'grab'},'foodie'],
+ ['Marco',{loc:'riverside',setting:['rooftop','outdoor'],vibe:['chill'],dress:'elegant',budget:1500,dist:12,day:'work',mood:'lowkey',hunger:2,eat:'great',drinkLvl:1,drinks:['wine'],smoke:'any',hours:3,bed:24,tomorrow:'morning',move:'drive',parking:'yes'},'chill'],
+ ['Aiko',{loc:'siam',setting:['indoor'],vibe:['party','rock'],dress:'casual',budget:800,dist:6,day:'chill',mood:'social',hunger:1,eat:'any',drinkLvl:2,drinks:['beer','soft'],smoke:'free',hours:6,bed:26,tomorrow:'free',move:'bts'},'gamer'],
+ ['Sam',{loc:'oldtown',setting:['outdoor'],vibe:['chill','party'],dress:'casual',budget:400,dist:12,day:'travel',mood:'social',hunger:2,eat:'any',drinkLvl:2,drinks:['beer'],smoke:'cigars',hours:4,bed:25,tomorrow:'free',move:'bts'},'budget'],
+];
+const COLORS=['#f2b46b','#e3c9a0','#a9bcc4','#e0976a','#d6b48c','#c9a5a0','#b9c4a0','#f0d9b5','#cf8f6e','#c2b8a8'];
+
+const BLOBS=['M60 8C88 4 116 22 118 52C120 84 98 112 66 114C34 116 6 96 6 64C6 34 30 12 60 8Z','M64 6C96 10 120 36 114 70C108 104 78 120 48 112C18 104 2 76 10 46C16 20 38 3 64 6Z','M58 10C86 2 118 18 116 50C114 76 104 108 70 116C38 124 8 100 6 70C4 40 30 18 58 10Z','M66 4C98 6 118 30 112 62C106 96 82 118 52 114C20 110 4 84 8 54C12 26 36 2 66 4Z'];
+const blob=(i,fill,stroke)=>`<svg viewBox="0 0 124 124" aria-hidden="true"><path d="${BLOBS[i%4]}" fill="${fill}"/><path d="${BLOBS[(i+1)%4]}" fill="none" stroke="${stroke}" stroke-width="1.2" transform="translate(10 8) scale(.86)"/></svg>`;
+/* =================== STATE (localStorage + live sync between tabs) =================== */
+const KEY='fno_v2';const bc=('BroadcastChannel' in window)?new BroadcastChannel('fno2'):null;
+let S=load(),ME=sessionStorage.getItem('fno_me'),VIEW='swipe',botTimer=null,qi=0,qDraft=null,claudeOut='';
+function blank(){return{crew:null,members:[],votes:{},prof:{},locked:null}}
+function load(){try{return Object.assign(blank(),JSON.parse(localStorage.getItem(KEY))||{})}catch(e){return blank()}}
+function save(){localStorage.setItem(KEY,JSON.stringify(S));bc&&bc.postMessage(1)}
+bc&&(bc.onmessage=()=>{if(!ME||!mem(ME)||(document.activeElement&&document.activeElement.tagName==='INPUT')){S=load();return}const was=S.locked;S=load();if(!(VIEW==='swipe'&&dragging))render();if(S.locked&&!was)celebrate()});
+const $=s=>document.querySelector(s);
+const uid=()=>Math.random().toString(36).slice(2,8);
+const mem=id=>S.members.find(m=>m.id===id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ini=n=>n.trim().split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();
+const av=m=>`<span class="av" style="background:${m.color}" title="${esc(m.name)}">${esc(ini(m.name))}</span>`;
+const fmtP=p=>p===0?'Free':'฿'+p.toLocaleString();
+const fmtH=h=>{const hh=Math.floor(h)%24,mm=Math.round((h%1)*60);return String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0')};
+const prof=id=>Object.assign({},DEF,S.prof[id]||{});
+const ans=id=>(S.prof[id]&&S.prof[id]._ans)||[];
+const hasProf=id=>CORE.every(k=>ans(id).includes(k));
+const doneCount=id=>Object.keys(S.votes[id]||{}).length;
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),1900)}
+function km(a,b,c,d){const R=6371,r=x=>x*Math.PI/180,dl=r(c-a),dn=r(d-b);const h=Math.sin(dl/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+
+/* =================== THE ENGINE: happiness per friend, per venue =================== */
+function derive(p){
+  const base={work:.5,gym:.45,chill:.85,travel:.35,hangover:.25}[p.day]??.5;
+  const energy=Math.max(0,Math.min(1,base+({lowkey:-.2,social:0,wild:.3}[p.mood]??0)));
+  let bed=p.bed;if(p.tomorrow==='early')bed=Math.min(bed,23);if(p.tomorrow==='morning')bed=Math.min(bed,24.5);
+  return{energy,bed,latest:bed-.5};
+}
+function happy(id,e,pp){
+  const p=pp||prof(id),D=derive(p);let h=50;
+  if(p.setting.length)h+=p.setting.includes(e.setting)?10:-8;
+  if(p.vibe.length)h+=p.vibe.some(v=>e.vibe.includes(v))?14:-10;
+  h-=20*Math.abs(D.energy-e.energy);
+  if(p.dress==='casual'&&e.dress==='elegant')h-=8;if(p.dress==='elegant')h+=e.dress==='elegant'?8:-3;
+  h+=e.price>p.budget?-Math.min(40,15+25*(e.price-p.budget)/p.budget):5;
+  const L=LOCS[p.loc]||LOCS.sukhumvit,d=km(L[1],L[2],e.lat,e.lng);if(d>p.dist)h-=Math.min(30,6*(d-p.dist));
+  const t=mins(p.move,d,e);if(t>40)h-=Math.min(15,(t-40)*.4);
+  if(p.move==='walk'&&d>2.5)h-=Math.min(25,6*(d-2.5));if(p.move==='bts')h+=e.bts<=6?4:e.bts>10?-8:0;
+  if(p.move==='drive')h+=p.parking==='yes'?(e.parking?6:-18):0;
+  if(!pp&&(S.votes[id]||{})[e.id]===undefined)h+=learnBonus(id,e);
+  if(p.drinkLvl===0)h+=e.drinks.includes('soft')?4:-6;
+  else if(p.drinks.length)h+=p.drinks.some(x=>e.drinks.includes(x))?9:-9;
+  if(p.drinkLvl===3)h+=e.vibe.includes('party')?6:-2;
+  if(p.smoke==='shisha')h+=e.smoke==='shisha'?12:e.smoke==='smoking'?2:-2;
+  if(p.smoke==='cigars')h+=e.smoke==='smoking'?8:e.smoke==='shisha'?3:-3;
+  if(p.smoke==='free'&&e.smoke!=='free')h-=14;
+  if(p.hunger>=2)h+=e.food===2?12:e.food===0?-10:0;if(p.hunger===0&&e.food===2)h-=4;
+  if(p.eat==='great'&&e.foodQ===2)h+=7;if(p.eat==='light'&&e.food===2&&e.foodQ<2)h-=3;
+  const end=e.start+e.dur;if(end>D.latest)h-=Math.min(30,15*(end-D.latest));
+  const v=(S.votes[id]||{})[e.id];if(v===1)h+=15;if(v===2)h+=25;if(v===0)h-=25;
+  return Math.max(0,Math.min(100,h));
+}
+/* LEARNING: every swipe updates weights per attribute (rooftop, vibe, dress, drink, smoke, food, price, energy) */
+const feats=e=>['setting:'+e.setting,...e.vibe.map(v=>'vibe:'+v),'dress:'+e.dress,...e.drinks.map(x=>'drink:'+x),'smoke:'+e.smoke,'food:'+e.food,'price:'+(e.price<=400?'cheap':e.price<=900?'mid':'premium'),'energy:'+(e.energy<.4?'low':e.energy<.7?'mid':'high')];
+const FL={'food:0':'no food','food:1':'snacks','food:2':'full food','smoke:free':'smoke-free','smoke:smoking':'smoking','smoke:shisha':'shisha'};
+const flabel=f=>FL[f]||f.split(':')[1]+(f.startsWith('price')?' price':f.startsWith('energy')?' energy':'');
+function learned(id){const v=S.votes[id]||{},sum={},cnt={};for(const eid in v){const e=EVENTS.find(x=>x.id===eid);const s=v[eid]===0?-1:v[eid]===2?2:1;feats(e).forEach(f=>{sum[f]=(sum[f]||0)+s;cnt[f]=(cnt[f]||0)+1})}
+  const w={};for(const f in sum)w[f]=sum[f]/cnt[f]*Math.min(1,cnt[f]/2);return w}
+function learnBonus(id,e){const w=learned(id);const fs=feats(e).filter(f=>f in w);if(!fs.length)return 0;return Math.max(-15,Math.min(15,10*fs.reduce((a,f)=>a+w[f],0)/fs.length))}
+/* ADAPTIVE QUESTIONS: pick the unanswered question whose answer would most change the ranking of the remaining places */
+function nextQ(id){const p=prof(id),A=ans(id);const rest=EVENTS.filter(e=>(S.votes[id]||{})[e.id]===undefined);
+  let best=null,bv=-1;QS.forEach(Q=>{if(A.includes(Q.k)||(Q.cond&&!Q.cond(p)))return;
+    let tot=0;rest.forEach(e=>{const hs=Q.o.map(([o])=>happy(id,e,Object.assign({},p,{[Q.k]:Q.one?o:[o]})));tot+=Math.max(...hs)-Math.min(...hs)});
+    const sc=tot/Math.max(1,rest.length);if(sc>bv){bv=sc;best=Q}});return best}
+/* Plan = 1 or 2 stops. Group score = 60% average happiness + 40% the least-happy friend (nobody gets left behind). */
+function plans(){
+  const ids=S.members.map(m=>m.id);if(!ids.length)return[];
+  const H={};EVENTS.forEach(e=>{H[e.id]={};ids.forEach(i=>H[e.id][i]=happy(i,e))});
+  const out=[];
+  const evalPlan=stops=>{
+    const per={};
+    ids.forEach(i=>{const p=prof(i),hs=stops.map(s=>H[s.id][i]);
+      let x=stops.length===1?hs[0]:.55*Math.max(...hs)+.45*(hs[0]+hs[1])/2;
+      if(stops.length===2&&p.hunger>=2&&stops.some(s=>s.food===2)&&!(stops[0].food===2&&stops[1].food===2))x+=6;
+      const span=stops.at(-1).start+stops.at(-1).dur-stops[0].start;if(span>p.hours+.5)x-=10*(span-p.hours-.5);
+      per[i]=Math.max(0,Math.min(100,x))});
+    const vals=Object.values(per),mean=vals.reduce((a,b)=>a+b,0)/vals.length,min=Math.min(...vals);
+    out.push({stops,per,mean,min,score:.6*mean+.4*min});
+  };
+  EVENTS.forEach(a=>evalPlan([a]));
+  EVENTS.forEach(a=>EVENTS.forEach(b=>{if(a===b)return;const aEnd=a.start+a.dur;
+    if(b.start<aEnd-.25||b.start>aEnd+1.25)return;if(km(a.lat,a.lng,b.lat,b.lng)>8)return;
+    if(a.food===0&&b.food===0&&a.vibe.join()===b.vibe.join())return;evalPlan([a,b])}));
+  return out.sort((x,y)=>y.score-x.score);
+}
+function reasons(id,pl){
+  const p=prof(id),D=derive(p),r=[],bad=[];const last=pl.stops.at(-1),end=last.start+last.dur;
+  const cost=pl.stops.reduce((a,s)=>a+s.price,0);const L=LOCS[p.loc]||LOCS.sukhumvit;const d=km(L[1],L[2],pl.stops[0].lat,pl.stops[0].lng);
+  const v=pl.stops.map(s=>(S.votes[id]||{})[s.id]);
+  if(v.includes(2))r.push('★ must-do');else if(v.includes(1))r.push('♥ swiped yes');if(v.includes(0))bad.push('swiped no on one stop');
+  if(cost<=p.budget)r.push(`${fmtP(cost)} ≤ budget`);else bad.push(`${fmtP(cost)} over ${fmtP(p.budget)} budget`);
+  if(p.hunger>=2)(pl.stops.some(s=>s.food===2)?r.push('dinner sorted'):bad.push('hungry, no real food'));
+  if(end<=D.latest)r.push(`home by ${fmtH(end+.5)}`);else bad.push(`ends ${fmtH(end)}, wants bed ${fmtH(D.bed)}`);
+  if(p.drinks.length&&p.drinkLvl>0){const m=p.drinks.find(x=>pl.stops.some(s=>s.drinks.includes(x)));m?r.push({beer:'',wine:'',cocktails:'',spirits:'',soft:''}[m]+' '+m):bad.push('not their drink')}
+  if(p.smoke==='shisha'&&pl.stops.some(s=>s.smoke==='shisha'))r.push('shisha');
+  if(p.smoke==='free'&&pl.stops.some(s=>s.smoke!=='free'))bad.push('smoking venue');
+  if(p.setting.length&&pl.stops.some(s=>p.setting.includes(s.setting)))r.push(pl.stops.find(s=>p.setting.includes(s.setting)).setting);
+  if(p.vibe.length&&pl.stops.some(s=>s.vibe.some(x=>p.vibe.includes(x))))r.push(p.vibe.find(x=>pl.stops.some(s=>s.vibe.includes(x)))+' vibe');
+  const tm=mins(p.move,d,pl.stops[0]);r.push(`${MODES[p.move][0]} ${tm} min · ${d.toFixed(1)} km`);
+  if(p.move==='drive'&&p.parking==='yes')(pl.stops.every(s=>s.parking)?r.push('parking'):bad.push('no parking at a stop'));
+  return{r,bad};
+}
+
+/* =================== ONBOARDING =================== */
+function renderOnb(){
+  const keep={nm:$('#nm')&&$('#nm').value,cn:$('#cn')&&$('#cn').value,f:document.activeElement&&document.activeElement.id};
+  setTimeout(()=>{['nm','cn'].forEach(k=>{const el=$('#'+k);if(el&&keep[k])el.value=keep[k]});keep.f&&$('#'+keep.f)&&$('#'+keep.f).focus()},0);
+  $('#onb').style.display='flex';['#hdr','#main','#nav'].forEach(s=>$(s).style.display='none');
+  const j=S.crew;
+  $('#onb').innerHTML=`
+   <div class="hglow" id="hglow"></div>
+   <div class="hero">Friends<br><span>Night Out</span></div>
+   <p class="sub" style="font-size:15px">No more 2-hour group chats. Everyone answers a 30-second vibe check and swipes on what's on, and the app builds the one plan that makes the <b>whole crew</b> happy.</p>
+   <div class="how"><div><b>01</b>Vibe check: budget, food, drinks, energy, bedtime</div><div><b>02</b>Swipe on what's on this weekend</div><div><b>03</b>Get the group's plan with a route, and nobody left out</div></div>
+   <input id="nm" placeholder="Your name" maxlength="18">
+   ${j?`<button class="btn" id="go">Join “${esc(S.crew.name)}” · ${S.members.length} in crew</button><button class="btn ghost" id="newc">Start a new crew instead</button>`
+      :`<input id="cn" placeholder="Crew name (e.g. Sukhumvit Squad)" maxlength="24">
+        <div class="seg" id="when">${['Tonight','Fri night','Sat night','Sun'].map((w,i)=>`<button class="${i?'':'on'}">${w}</button>`).join('')}</div>
+        <button class="btn" id="go">Create crew</button>`}
+   <p class="small">Demo tip: open one tab per friend and votes sync live, or add demo friends from the Crew tab.</p>`;
+  $('#when')&&$('#when').querySelectorAll('button').forEach(b=>b.onclick=()=>{$('#when').querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on')});
+  const go=()=>{const n=$('#nm').value.trim();if(!n)return toast('Enter your name');
+    if(!S.crew){S.crew={name:($('#cn').value.trim()||n+"'s crew"),code:Math.random().toString(36).slice(2,7).toUpperCase(),when:$('#when .on').textContent,host:null}}
+    const m={id:uid(),name:n,color:COLORS[S.members.length%COLORS.length]};S.members.push(m);S.crew.host=S.crew.host||m.id;
+    ME=m.id;sessionStorage.setItem('fno_me',ME);save();VIEW='vibe';render()};
+  try{window.FNO_GLOW&&FNO_GLOW.mount($('#hglow'),{size:118})}catch(e){}
+  $('#go').onclick=go;$('#nm').onkeydown=e=>{if(e.key==='Enter')go()};
+  $('#newc')&&($('#newc').onclick=()=>{S=blank();save();renderOnb()});
+}
+
+/* =================== VIBE CHECK: funnel (3 core questions), then adaptive questions between swipes =================== */
+let multiTmp=null;
+function answer(k,val){S=load();const p=Object.assign({},prof(ME),S.prof[ME]||{});p[k]=val;p._ans=[...new Set([...(p._ans||[]),k])];p._lastQ=doneCount(ME);S.prof[ME]=p;save();multiTmp=null}
+function qHTML(Q,ctx){const p=prof(ME),val=multiTmp||(Q.one?p[Q.k]:[]);const on=o=>Q.one?false:val.includes(o);
+  return `<div class="qtitle" style="${ctx==='deck'?'font-size:24px;margin:6px 0 14px':''}">${Q.q}</div>
+   <div class="opts">${Q.o.map(([k,l],i)=>`<button class="opt ${on(k)?'on':''}" data-q="${Q.k}" data-i="${i}">${l}</button>`).join('')}</div>
+   ${Q.one?'':`<p class="small">Pick as many as you like</p><button class="btn" style="margin-top:6px" data-next="${Q.k}">Next →</button>`}
+   <button class="btn sm ghost" style="margin-top:10px" data-skip="${Q.k}">Skip</button>`}
+function bindQ(root,after){
+  root.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const Q=QK(b.dataset.q),k=Q.o[b.dataset.i][0];
+    if(Q.one){b.classList.add('on');setTimeout(()=>{answer(Q.k,k);after()},160)}
+    else{multiTmp=multiTmp||[];const ix=multiTmp.indexOf(k);ix<0?multiTmp.push(k):multiTmp.splice(ix,1);b.classList.toggle('on')}});
+  root.querySelectorAll('[data-next]').forEach(b=>b.onclick=()=>{answer(b.dataset.next,multiTmp||[]);after()});
+  root.querySelectorAll('[data-skip]').forEach(b=>b.onclick=()=>{const Q=QK(b.dataset.skip);answer(Q.k,prof(ME)[Q.k]);after()});
+}
+function renderVibe(){
+  const v=$('#v-vibe');const A=ans(ME);const core=CORE.find(k=>!A.includes(k));
+  if(core){const i=CORE.indexOf(core);
+    v.innerHTML=`<div class="qwrap"><span class="qnum">STEP ${i+1} OF 3 · THE BASICS</span><div class="progress"><i style="width:${i/3*100}%"></i></div>${qHTML(QK(core))}</div>`;
+    bindQ(v,()=>{if(hasProf(ME)){toast('Recommendations unlocked ');go('swipe')}else renderVibe()});return}
+  const p=prof(ME),D=derive(p),left=QS.filter(Q=>!A.includes(Q.k)&&!(Q.cond&&!Q.cond(p))).length;
+  const w=Object.entries(learned(ME)).sort((a,b)=>b[1]-a[1]);
+  v.innerHTML=`<h2>Your vibe</h2><p class="sub">${A.length} answers · ${doneCount(ME)} swipes · ${left} questions left (the app asks them between swipes)</p>
+   <div class="box"><div class="row" style="gap:6px">
+    <span class="chip">${LOCS[p.loc][0]}</span><span class="chip">up to ${fmtP(p.budget)}</span><span class="chip">drink ${['none','light','a few','a lot'][p.drinkLvl]}</span>
+    <span class="chip">${MODES[p.move][1]}${p.move==='drive'&&p.parking==='yes'?' + ':''}</span><span class="chip">energy ${Math.round(D.energy*100)}%</span><span class="chip">bed ${fmtH(D.bed)}</span>
+    ${p.setting.length?`<span class="chip">${p.setting.join(' / ')}</span>`:''}${p.vibe.length?`<span class="chip">${p.vibe.join(' / ')}</span>`:''}</div></div>
+   <h2 style="font-size:17px;margin-top:16px">What the app learned from your swipes</h2>
+   <div class="box">${w.length?`<div class="why">${w.filter(x=>x[1]>0).slice(0,6).map(([f,x])=>`<span>♥ ${esc(flabel(f))} +${x.toFixed(1)}</span>`).join('')}${w.filter(x=>x[1]<0).slice(-4).map(([f,x])=>`<span class="bad">✕ ${esc(flabel(f))} ${x.toFixed(1)}</span>`).join('')}</div>`:'<span class="small">Swipe a few places and your taste profile shows up here.</span>'}</div>
+   <div style="height:14px"></div><button class="btn" onclick="go('swipe')">Keep swiping </button><div style="height:8px"></div>
+   ${left?`<button class="btn ghost" onclick="moreQ()">Answer the next best question</button>`:''}`;
+}
+function moreQ(){const Q=nextQ(ME);if(!Q)return renderVibe();const v=$('#v-vibe');v.innerHTML=`<div class="qwrap"><span class="qnum">MOST USEFUL QUESTION RIGHT NOW</span>${qHTML(Q)}</div>`;bindQ(v,renderVibe)}
+
+/* =================== SWIPE =================== */
+function deck(id){const v=S.votes[id]||{};return EVENTS.filter(e=>v[e.id]===undefined).map(e=>({e,h:happy(id,e)})).sort((a,b)=>b.h-a.h)}
+function vote(eid,val,who=ME){S=load();S.votes[who]=S.votes[who]||{};S.votes[who][eid]=val;
+  if(!S.locked&&S.members.length>1&&S.members.every(m=>doneCount(m.id)>=EVENTS.length&&hasProf(m.id))){S.locked=plans()[0].stops.map(s=>s.id);save();render();celebrate();return}
+  save()}
+function renderSwipe(){
+  const v=$('#v-swipe');
+  if(!hasProf(ME)){v.innerHTML=`<div class="empty"><div class="big"></div><h2>Vibe check first</h2><p>3 quick taps (where you are, budget, how much you'll drink) and recommendations start. The app asks the rest while you swipe.</p><button class="btn" onclick="go('vibe')">Start vibe check</button></div>`;return}
+  if(S.locked){v.innerHTML=`<div class="empty"><div class="big"></div><h2>The plan is locked!</h2><button class="btn" onclick="go('plan')">See the plan</button></div>`;return}
+  const d=deck(ME),done=EVENTS.length-d.length;
+  const pr=S.prof[ME]||{};const askQ=d.length>1&&done-(pr._lastQ||0)>=3?nextQ(ME):null;
+  if(askQ){v.innerHTML=`<div class="row" style="justify-content:space-between"><span class="pill">Sharpening your picks</span><span class="small">${done}/${EVENTS.length}</span></div>
+    <div class="progress"><i style="width:${done/EVENTS.length*100}%"></i></div>
+    <div class="box" style="margin-top:8px;border-color:var(--line2)"><span class="small">This is the question that best separates the ${d.length} places you have left</span>${qHTML(askQ,'deck')}</div>`;
+    bindQ(v,render);return}
+  const lw=Object.entries(learned(ME)).sort((a,b)=>b[1]-a[1]);const lt=lw.filter(x=>x[1]>.3).slice(0,3),ln=lw.filter(x=>x[1]<-.3).slice(-2);
+  if(!d.length){const w=S.members.filter(m=>doneCount(m.id)<EVENTS.length||!hasProf(m.id));
+    v.innerHTML=`<div class="empty"><div class="big"></div><h2>You're done swiping</h2><p>${w.length?'Waiting for '+w.map(m=>esc(m.name)).join(', ')+'…':'Building the plan…'}</p><div class="stack" style="justify-content:center;margin:10px 0 18px">${w.map(av).join('')}</div><button class="btn" onclick="go('plan')">See the live plan</button></div>`;return}
+  v.innerHTML=`
+    <div class="deck">${d.slice(0,3).reverse().map((x,i,a)=>card(x,a.length-1-i)).join('')}</div>
+    <div class="top"><span class="chipg"><span class="dot"></span>${esc(S.crew.when||'Tonight')} · ${done+1} of ${EVENTS.length}</span><span class="chipg">${lt.length?'Into: '+lt.slice(0,2).map(([f])=>esc(flabel(f))).join(', '):'Swipe to teach it your taste'}</span></div>
+    <div class="actions"><button class="act no" onclick="fling('no')" title="Nope">✕</button><button class="act yes" onclick="fling('yes')">I'm in</button><button class="act sup" onclick="fling('sup')" title="Must do">★</button></div>`;
+  immersive(true);mountMedia();
+  bindDrag();
+}
+function card(x,depth){const e=x.e;const P=prof(ME);const L=LOCS[P.loc]||LOCS.sukhumvit;const d=km(L[1],L[2],e.lat,e.lng);
+  return `<div class="ec" data-id="${e.id}" style="z-index:${10-depth};${depth?'pointer-events:none;':''}">
+   <div class="art" data-eid="${e.id}"><span class="w">${esc(e.cat)}</span></div><div class="veil"></div>
+   <div class="stamp yes">YES</div><div class="stamp no">NOPE</div><div class="stamp sup">MUST DO</div>
+   <div class="info"><div class="fit">${Math.round(x.h)}% match</div><div class="k">${esc(e.cat)}${e.cat.toLowerCase()===e.setting?'':' · '+e.setting}</div><h3>${esc(e.t)}</h3>
+    <div class="meta"><span>${fmtH(e.start)}–${fmtH(e.start+e.dur)}</span><span>${fmtP(e.price)}</span><span>${MODES[P.move][0]} ${mins(P.move,d,e)} min</span></div>
+    <p class="desc">${esc(e.d)}</p>
+    <div class="meta sm"><span>${esc(e.v)}</span><span>${d.toFixed(1)} km</span><span>${e.food===2?'Full food':e.food?'Snacks':'No food'}</span><span>${e.smoke==='shisha'?'Shisha':e.smoke==='smoking'?'Smoking ok':'Smoke-free'}</span>${P.move==='drive'?`<span>${e.parking?'Parking':'No parking'}</span>`:''}</div></div></div>`}
+/* full-screen media: FNOMedia (media.js) > FNO_MEDIA.hero > local photo crossfade; all optional */
+const MAN=id=>(window.FNO_MEDIA_MANIFEST||{})[id]||{};const PHOTOS=id=>MAN(id).photos||[0,1,2,3,4].map(i=>`media/${id}_${i}.jpg`);
+function unmountMedia(){try{window.FNOMedia&&FNOMedia.unmount()}catch(e){}}
+function mountMedia(){document.querySelectorAll('#v-swipe .ec .art').forEach((el,i,all)=>{if(i<all.length-2)return;const e=EVENTS.find(x=>x.id===el.dataset.eid);if(!e)return;
+  try{if(window.FNOMedia){FNOMedia.mount(el,Object.assign({},e,{photos:e.photos||PHOTOS(e.id),video:e.video||MAN(e.id).video||null}),{info:false,bars:true});return}
+    if(window.FNO_MEDIA&&FNO_MEDIA.hero){const h=FNO_MEDIA.hero(e.id);typeof h==='string'?el.insertAdjacentHTML('afterbegin',h):h&&el.prepend(h);return}}catch(err){console.warn(err)}
+  el.insertAdjacentHTML('afterbegin',`<img src="${PHOTOS(e.id)[0]}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover" onerror="this.remove()">`)})}
+let IMM=null;function immersive(on){document.getElementById('app').classList.toggle('full',on);if(IMM===on)return;IMM=on;try{parent!==window&&parent.postMessage({fno:'chrome',immersive:on,bg:'#1a1410',ink:'#f6e7cf'},'*')}catch(e){}}
+if(/[?&]frame=1/.test(location.search)||window.parent!==window)document.documentElement.classList.add('framed'),document.addEventListener('DOMContentLoaded',()=>document.getElementById('app').classList.add('framed'));
+let busy=false,dragging=false;
+function fling(dir,el){if(busy)return;el=el||document.querySelector('.ec:last-child');if(!el)return;busy=true;
+  el.style.transition='transform .35s ease,opacity .35s';
+  el.style.transform=dir==='yes'?'translate(140%,-5%) rotate(25deg)':dir==='no'?'translate(-140%,-5%) rotate(-25deg)':'translateY(-140%) scale(.9)';el.style.opacity=0;
+  setTimeout(()=>{busy=false;vote(el.dataset.id,dir==='yes'?1:dir==='sup'?2:0);render()},250)}
+function bindDrag(){const el=document.querySelector('.ec:last-child');if(!el)return;let sx,sy,dx=0,dy=0,down=false;const st=c=>el.querySelector('.stamp.'+c);
+  el.onpointerdown=e=>{down=true;dragging=true;sx=e.clientX;sy=e.clientY;el.classList.add('drag');el.setPointerCapture(e.pointerId)};
+  el.onpointermove=e=>{if(!down)return;dx=e.clientX-sx;dy=e.clientY-sy;el.style.transform=`translate(${dx}px,${dy}px) rotate(${dx/14}deg)`;
+    st('yes').style.opacity=Math.max(0,dx/100);st('no').style.opacity=Math.max(0,-dx/100);st('sup').style.opacity=Math.max(0,(-dy-Math.abs(dx))/100)};
+  el.onpointerup=el.onpointercancel=()=>{if(!down)return;down=false;dragging=false;el.classList.remove('drag');
+    if(dx>100)fling('yes',el);else if(dx<-100)fling('no',el);else if(dy<-110&&Math.abs(dx)<90)fling('sup',el);
+    else{el.style.transform='';el.querySelectorAll('.stamp').forEach(s=>s.style.opacity=0)}dx=dy=0}}
+document.addEventListener('keydown',e=>{if(VIEW!=='swipe'||!ME||e.target.tagName==='INPUT')return;
+  if(e.key==='ArrowRight')fling('yes');if(e.key==='ArrowLeft')fling('no');if(e.key==='ArrowUp')fling('sup')});
+
+/* =================== CREW =================== */
+function renderCrew(){
+  $('#v-crew').innerHTML=`
+   <h2>${esc(S.crew.name)}</h2><p class="sub">${S.members.length} friends · ${esc(S.crew.when||'Tonight')}</p>
+   <div class="box" style="text-align:center;margin-bottom:14px"><div class="small">CREW CODE</div><div class="code">${S.crew.code}</div>
+    <div class="row" style="margin-top:10px;justify-content:center"><a class="btn sm wa" target="_blank" href="https://wa.me/?text=${encodeURIComponent(`Join my crew “${S.crew.name}” on Friends Night Out Code ${S.crew.code}`)}">WhatsApp invite</a><button class="btn sm ghost" onclick="window.open(location.href.split('#')[0],'_blank')">Open a friend's tab</button></div></div>
+   <div class="row" style="margin-bottom:12px;flex-wrap:nowrap"><input id="addF" placeholder="Add a friend by name" maxlength="18"><button class="btn sm" onclick="addFriend()">Add</button></div>
+   <div class="box">${S.members.map(m=>{const c=doneCount(m.id),p=prof(m.id),D=derive(p);return`
+    <div class="mem">${av(m)}<div style="flex:1;min-width:0"><div class="nm">${esc(m.name)}${m.id===ME?'<span class="tag">you</span>':''}${m.bot?'<span class="tag">demo · '+m.bot+'</span>':''}</div>
+     <div class="st">${hasProf(m.id)?`${Math.round(D.energy*100)}% · ${fmtP(p.budget)} · bed ${fmtH(D.bed)} · ${LOCS[p.loc][0]}`:'No vibe check yet'}</div>
+     <div class="st">${c>=EVENTS.length?'Done swiping':c?`Swiping… ${c}/${EVENTS.length}`:'Hasn\'t swiped yet'}</div><div class="mini"><i style="width:${c/EVENTS.length*100}%"></i></div></div>
+     ${m.id!==ME?`<button class="btn sm ghost" onclick="become('${m.id}')" title="Pass the phone"></button>`:''}</div>`}).join('')}</div>
+   <div class="box" style="margin-top:14px"><div style="font-weight:800;margin-bottom:4px">Demo mode</div>
+    <p class="small" style="margin:0 0 10px">Six friends with real-feeling profiles: Nina (party, shisha, sunrise), Tom (gym, starving, early morning), Ploy (foodie), Marco (low-key wine), Aiko (gamer), Sam (฿400 budget).</p>
+    <div class="row"><button class="btn sm" onclick="addBots()">+ Add demo friends</button><button class="btn sm ghost" onclick="runBots()">▶ Let them swipe</button></div>
+    <div class="row" style="margin-top:8px"><button class="btn sm ghost" onclick="lockNow()">Decide now</button><button class="btn sm ghost" onclick="unlock()">Unlock</button><button class="btn sm ghost" onclick="resetAll()">↺ Reset</button></div></div>`;
+  const i=$('#addF');i&&(i.onkeydown=e=>{if(e.key==='Enter')addFriend()});
+}
+function addFriend(){const n=$('#addF').value.trim();if(!n)return;S=load();S.members.push({id:uid(),name:n,color:COLORS[S.members.length%COLORS.length]});save();render();toast(n+' joined the crew ')}
+function addBots(){S=load();const have=new Set(S.members.map(m=>m.name));let k=0;
+  BOTS.forEach(([n,p,tag])=>{if(have.has(n))return;const id=uid();S.members.push({id,name:n,color:COLORS[S.members.length%COLORS.length],bot:tag});S.prof[id]=Object.assign({},p,{_ans:QS.map(q=>q.k)});k++});
+  save();render();toast(k?`${k} demo friends joined with their vibe checks`:'Demo friends already here')}
+function runBots(){S=load();let bots=S.members.filter(m=>m.bot);if(!bots.length){addBots();return setTimeout(runBots,300)}
+  clearInterval(botTimer);toast('The crew is swiping… ');
+  botTimer=setInterval(()=>{S=load();bots=S.members.filter(m=>m.bot&&doneCount(m.id)<EVENTS.length);if(!bots.length||S.locked)return clearInterval(botTimer);
+    const b=bots[Math.floor(Math.random()*bots.length)],e=EVENTS.find(x=>(S.votes[b.id]||{})[x.id]===undefined);
+    const h=happy(b.id,e),r=Math.random()*100;vote(e.id,h>78&&r<h-20?2:r<h-8?1:0,b.id);if(VIEW!=='swipe')render()},110)}
+function become(id){ME=id;sessionStorage.setItem('fno_me',ME);multiTmp=null;go(hasProf(id)?'swipe':'vibe');toast('Pass the phone to '+mem(id).name+' ')}
+function lockNow(){const p=plans()[0];if(!p)return;S=load();S.locked=p.stops.map(s=>s.id);save();go('plan');celebrate()}
+function unlock(){S=load();S.locked=null;save();render();toast('Plan unlocked, live mode')}
+function resetAll(){if(!confirm('Reset crew, vibes and votes?'))return;clearInterval(botTimer);S=blank();save();ME=null;sessionStorage.removeItem('fno_me');render()}
+
+/* =================== THE PLAN =================== */
+let map=null,mapKey='',layers=null;const MAPEL=document.getElementById('mapEl');
+function renderPlan(){
+  document.getElementById('mapHold').appendChild(MAPEL);
+  const v=$('#v-plan');const P=plans();if(!P.length){v.innerHTML='';return}
+  const anyData=S.members.some(m=>hasProf(m.id)||doneCount(m.id));
+  if(!anyData){v.innerHTML=`<div class="empty"><div class="big"></div><h2>No vibes yet</h2><p>The plan appears live as your crew does the vibe check and swipes.</p></div>`;return}
+  let W=P[0];if(S.locked){const key=S.locked.join();W=P.find(p=>p.stops.map(s=>s.id).join()===key)||W}
+  const allHappy=W.min>=60,end=W.stops.at(-1).start+W.stops.at(-1).dur,cost=W.stops.reduce((a,s)=>a+s.price,0);
+  const ready=S.members.filter(m=>hasProf(m.id)).length;
+  const gurl=`https://www.google.com/maps/dir/?api=1&destination=${W.stops.at(-1).lat},${W.stops.at(-1).lng}`+(W.stops.length>1?`&waypoints=${W.stops[0].lat},${W.stops[0].lng}`:'')+'&travelmode=driving';
+  const shareTxt=`Friends Night Out · ${S.crew.when||'Tonight'}\n`+W.stops.map((s,i)=>`${i+1}. ${fmtH(s.start)} ${s.t} (${s.v})`).join('\n')+`\nCrew happiness ${Math.round(W.mean)}% · ~${fmtP(cost)} pp · home by ${fmtH(end+.5)}\n${gurl}`;
+  const seen=new Set();const alts=P.filter(p=>p!==W).filter(p=>{const k=p.stops[0].id;if(seen.has(k))return false;seen.add(k);return true}).slice(0,5);
+  v.innerHTML=`
+   <div class="row" style="justify-content:space-between;margin:6px 0 10px"><span class="pill"><span class="dot"></span>${S.locked?'Locked in':'Live · '+ready+'/'+S.members.length+' vibe checks'}</span><span class="small">${esc(S.crew.when||'Tonight')}</span></div>
+   <div class="win"><div class="wglow"></div><div class="k">${S.locked?'The plan':'Best plan right now'}</div>
+    <div class="tl">${W.stops.map((s,i)=>`<div class="stop"><span class="n">${i+1}</span><div style="min-width:0"><div class="t">${esc(s.t)}</div><div class="s">${fmtH(s.start)}–${fmtH(s.start+s.dur)} · ${esc(s.v)} · ${fmtP(s.price)}</div></div></div>`).join('')}</div>
+    <div class="row" style="justify-content:space-between;align-items:flex-end;margin-top:6px">
+     <div><div class="happy">${Math.round(W.mean)}%</div><div style="font-size:12px;opacity:.92">crew happiness · least happy ${Math.round(W.min)}% ${allHappy?'everyone in':''}</div></div>
+     <div style="text-align:right;font-size:12px;opacity:.95">~${fmtP(cost)} pp<br>home by ${fmtH(end+.5)}</div></div>
+    <div class="row" style="margin-top:12px">${S.locked?'':'<button class="btn sm wh" onclick="lockNow()">Lock it in</button>'}
+     <a class="btn sm wa" target="_blank" href="https://wa.me/?text=${encodeURIComponent(shareTxt)}">Send to group</a>
+     <a class="btn sm ghost" target="_blank" href="${gurl}">Route</a></div></div>
+   <div id="mapSlot"></div>
+   <div class="box" style="margin-top:12px"><div class="row" style="justify-content:space-between"><b>Claude concierge</b><button class="btn sm" onclick="askClaude()">Explain the plan</button></div>
+    <div class="claude small" id="claudeOut" style="margin-top:8px">${claudeOut?esc(claudeOut):'Tap to get a fun, per-friend explanation of why this plan works.'}</div></div>
+   <h2 style="font-size:17px;margin-top:18px">Why everyone's happy</h2>
+   <div class="box">${S.members.map(m=>{const x=W.per[m.id],R=reasons(m.id,W);return`<div class="hm">${av(m)}<div style="flex:1;min-width:0">
+     <div class="row" style="justify-content:space-between"><b>${esc(m.name)}</b><b style="color:${x>=70?'var(--green)':x>=50?'var(--gold)':'var(--red)'}">${Math.round(x)}%</b></div>
+     <div class="hbar"><i style="width:${x}%;background:${x>=70?'var(--green)':x>=50?'var(--gold)':'var(--red)'}"></i></div>
+     <div class="why">${R.r.map(t=>`<span>${esc(t)}</span>`).join('')}${R.bad.map(t=>`<span class="bad">${esc(t)}</span>`).join('')}</div></div></div>`}).join('')}</div>
+   <h2 style="font-size:17px;margin-top:18px">Other options</h2>
+   <p class="sub" style="margin-bottom:8px">Scored as 60% crew average + 40% least-happy friend</p>
+   ${alts.map(p=>`<div class="li" onclick="pick('${p.stops.map(s=>s.id).join()}')"><div style="flex:1;min-width:0"><div style="font-weight:700;font-size:14px">${p.stops.map(s=>esc(s.t)).join(' → ')}</div><div class="small">min ${Math.round(p.min)}% · ${fmtP(p.stops.reduce((a,s)=>a+s.price,0))}</div></div><span class="p">${Math.round(p.mean)}%</span></div>`).join('')}`;
+  drawMap(W);
+}
+function pick(key){S=load();S.locked=key.split(',');save();render();toast('Plan switched ');$('#v-plan').scrollTop=0}
+function drawMap(W){
+  const slot=$('#mapSlot');const el=MAPEL;slot.appendChild(el);
+  if(!window.L){el.innerHTML=`<div class="empty" style="padding:30px">Map needs internet<br><span class="small">Use the Route button for Google Maps</span></div>`;return}
+  if(!map){map=L.map(el,{zoomControl:false,attributionControl:false});L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',{maxZoom:16}).addTo(map);layers=L.layerGroup().addTo(map)}
+  setTimeout(()=>map.invalidateSize(),30);
+  const key=W.stops.map(s=>s.id).join()+'|'+S.members.map(m=>m.id+prof(m.id).loc).join();if(key===mapKey)return;mapKey=key;
+  layers.clearLayers();const pts=[];
+  S.members.forEach((m,i)=>{const L0=LOCS[prof(m.id).loc]||LOCS.sukhumvit;const ll=[L0[1]+((i%3)-1)*.0018,L0[2]+((i%2)?.0018:-.0018)];pts.push(ll);
+    L.marker(ll,{icon:L.divIcon({className:'',html:`<div class="fpin" style="background:${m.color}">${esc(ini(m.name))}</div>`,iconSize:[26,26]})}).addTo(layers);
+    L.polyline([ll,[W.stops[0].lat,W.stops[0].lng]],{color:m.color,weight:2,opacity:.55,dashArray:'4 6'}).addTo(layers)});
+  W.stops.forEach((s,i)=>{const ll=[s.lat,s.lng];pts.push(ll);L.marker(ll,{icon:L.divIcon({className:'',html:`<div class="pin">${i+1}</div>`,iconSize:[30,30]})}).bindTooltip(`${s.t}`).addTo(layers)});
+  if(W.stops.length>1)L.polyline(W.stops.map(s=>[s.lat,s.lng]),{color:'#f2b46b',weight:3}).addTo(layers);
+  map.fitBounds(pts,{padding:[28,28]});
+}
+
+/* =================== CLAUDE CONCIERGE =================== */
+async function askClaude(){
+  const P=plans();let W=P[0];if(S.locked){const k=S.locked.join();W=P.find(p=>p.stops.map(s=>s.id).join()===k)||W}
+  const crew=S.members.map(m=>{const p=prof(m.id),D=derive(p);return`${m.name}: at ${p.loc}, wants ${p.setting.join('/')||'any setting'}, ${p.vibe.join('/')||'any vibe'}, budget ${p.budget}THB, hunger ${p.hunger}/3, drinks ${p.drinks.join('/')||'any'} (level ${p.drinkLvl}/3), smoke ${p.smoke}, energy ${Math.round(D.energy*100)}%, bed ${fmtH(D.bed)}, travels by ${p.move}${p.move==='drive'?' (parking '+p.parking+')':''}, day: ${p.day}, mood ${p.mood}. Happiness with plan: ${Math.round(W.per[m.id])}%`}).join('\n');
+  const plan=W.stops.map((s,i)=>`${i+1}. ${fmtH(s.start)}-${fmtH(s.start+s.dur)} ${s.t} @ ${s.v} (${fmtP(s.price)})`).join('\n');
+  const fallback=()=>{const lines=S.members.map(m=>{const R=reasons(m.id,W);return`• ${m.name}: ${R.r.slice(0,3).join(', ')}${R.bad.length?' (heads-up: '+R.bad[0]+')':''}`});
+    return`Tonight: ${W.stops.map(s=>s.t).join(' → ')}.\n${lines.join('\n')}\nCrew happiness ${Math.round(W.mean)}%, and nobody is below ${Math.round(W.min)}%.`};
+  let key=localStorage.getItem('fno_claude_key');
+  if(!key){key=prompt('Optional: paste an Anthropic API key for live Claude.\nLeave empty for the built-in explanation (demo-safe).')||'';if(key)localStorage.setItem('fno_claude_key',key)}
+  const out=$('#claudeOut');
+  if(!key){claudeOut=fallback();out.textContent=claudeOut;return}
+  out.textContent='Claude is thinking… ';
+  try{
+    const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+      body:JSON.stringify({model:'claude-sonnet-5-5',max_tokens:400,messages:[{role:'user',content:`You are the concierge of "Friends Night Out", an app that picks one night-out plan in Bangkok that makes a whole friend group happy.\nCrew:\n${crew}\n\nChosen plan:\n${plan}\n\nWrite a hype but honest explanation: one opening line, then one short bullet per friend saying why it works for them (mention food, drinks, budget, bedtime, distance where relevant), then one practical tip (transport/meeting point). Max 120 words, plain text, no emojis.`}]})});
+    const j=await r.json();if(!r.ok)throw new Error(j.error?.message||r.status);
+    claudeOut=j.content.map(c=>c.text||'').join('').trim();
+  }catch(e){claudeOut=fallback()+`\n\n(Claude unavailable: ${e.message})`;if(String(e.message).match(/auth|key|401/i))localStorage.removeItem('fno_claude_key')}
+  out.textContent=claudeOut;
+}
+
+/* =================== SHELL =================== */
+function celebrate(){toast('Plan locked in')}
+function go(v){VIEW=v;setTimeout(()=>{try{window.FNO_GLOW&&FNO_GLOW.auto&&FNO_GLOW.auto()}catch(e){}},0);document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));render()}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.v));
+$('#meBtn').onclick=()=>{$('#sheetIn').innerHTML=`<h2>Who's using the phone?</h2><p class="sub">Pass it around, or open one tab per friend</p>
+  ${S.members.map(m=>`<div class="mem" style="cursor:pointer" onclick="become('${m.id}');closeSheet()">${av(m)}<div style="flex:1"><div class="nm">${esc(m.name)}${m.id===ME?'<span class="tag">current</span>':''}</div><div class="st">${hasProf(m.id)?'vibe ✓':'no vibe yet'} · ${doneCount(m.id)}/${EVENTS.length} swiped</div></div></div>`).join('')}
+  <button class="btn ghost" style="margin-top:12px" onclick="ME=null;sessionStorage.removeItem('fno_me');closeSheet();render()">+ Join as someone new</button>`;$('#sheet').classList.add('on')};
+function closeSheet(){$('#sheet').classList.remove('on')}
+$('#sheet').onclick=e=>{if(e.target.id==='sheet')closeSheet()};
+function refreshHeader(){const m=mem(ME);if(!m)return;$('#meBtn').innerHTML=av(m)+esc(m.name)+' ▾';$('#crewName').textContent=`${S.crew.name} · ${S.crew.when||'Tonight'} · Bangkok`;$('#planBadge').style.display=S.locked?'block':'none'}
+function render(){
+  if(!ME||!mem(ME)){ME=null;renderOnb();return}
+  $('#onb').style.display='none';$('#hdr').style.display='flex';$('#main').style.display='block';$('#nav').style.display='flex';
+  document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+VIEW));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===VIEW));
+  refreshHeader();unmountMedia();immersive(false);
+  if(VIEW==='vibe'&&!document.querySelector('#v-vibe .qwrap'))renderVibe()
+  if(VIEW==='swipe')renderSwipe();if(VIEW==='crew')renderCrew();if(VIEW==='plan')renderPlan();
+}
+if(ME&&mem(ME)&&!hasProf(ME))VIEW='vibe';
+render();
+</script>
+</body>
+</html>
